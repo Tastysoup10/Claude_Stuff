@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="ui.css">
+</head>
+<body>
+  <div id="tabstrip">
+    <div id="tabs"></div>
+    <button id="new-tab" class="icon-btn" title="New tab (Ctrl+T)" aria-label="New tab">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+    </button>
+  </div>
+
+  <div id="toolbar">
+    <button id="back" class="icon-btn" title="Back (Alt+Left)" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <button id="forward" class="icon-btn" title="Forward (Alt+Right)" aria-label="Forward"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>
+    <button id="reload" class="icon-btn" title="Reload (Ctrl+R)" aria-label="Reload"><svg viewBox="0 0 24 24" id="reload-icon"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/></svg></button>
+    <button id="home" class="icon-btn" title="Home" aria-label="Home"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button>
+
+    <form id="addressbar">
+      <svg id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+      <input id="address" type="text" placeholder="Search DuckDuckGo or type a URL" spellcheck="false" autocomplete="off">
+      <button id="star" class="in-bar" type="button" title="Bookmark this page" aria-label="Bookmark"><svg viewBox="0 0 24 24"><path d="M12 17.3l-5.6 3 1.1-6.3-4.6-4.4 6.3-.9L12 3l2.8 5.7 6.3.9-4.6 4.4 1.1 6.3z"/></svg></button>
+    </form>
+
+    <button id="menu-btn" class="icon-btn" title="Menu" aria-label="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg></button>
+    <div id="menu" hidden>
+      <div class="menu-title">Theme</div>
+      <div class="theme-row">
+        <button data-theme="system">System</button>
+        <button data-theme="light">Light</button>
+        <button data-theme="dark">Dark</button>
+      </div>
+      <hr>
+      <button class="menu-item" data-act="devtools"><svg viewBox="0 0 24 24"><path d="M8 3L4 7l4 4"/><path d="M16 21l4-4-4-4"/><path d="M14 4l-4 16"/></svg>Developer tools <span class="key">F12</span></button>
+      <button class="menu-item" data-act="newtab"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New tab <span class="key">Ctrl+T</span></button>
+    </div>
+  </div>
+
+  <script src="ui.js"></script>
+</body>
+</html>

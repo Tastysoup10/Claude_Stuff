@@ -1,0 +1,13 @@
+{
+  "name": "nova-browser",
+  "version": "1.0.0",
+  "description": "A small custom web browser built with Electron (Chromium): tabs, bookmarks, a custom start page, dark mode and built-in DevTools.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron ."
+  },
+  "dependencies": {
+    "electron": "^33.0.0"
+  }
+}

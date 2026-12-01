@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Site Grabber</title>
+  <style>
+    :root {
+      --bg: #f1f3f7; --surface: #fff; --line: #e3e6ec; --text: #16181d; --muted: #6a7180; --soft: #f3f4f7; --soft-hover: #e8eaef;
+      --accent: #0f9d76; --accent-hover: #0b8463; --accent-soft: #e3f5ef; --danger: #c62828; --danger-soft: #fdecec;
+      --warn-bg: #fff4e0; --warn-text: #8a5300; --log-bg: #0f1218; --log-text: #c9d1dc;
+      --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .1);
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #121419; --surface: #1b1e25; --line: #2c313b; --text: #e8eaf0; --muted: #9aa1ae; --soft: #252932; --soft-hover: #30353f;
+        --accent: #34c79b; --accent-hover: #4fd6ad; --accent-soft: #163a2f; --danger: #ff6b6b; --danger-soft: #3a1f23;
+        --warn-bg: #3b2d10; --warn-text: #f3c470; --log-bg: #0b0d11;
+        --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 1px 3px rgba(0, 0, 0, .4);
+        color-scheme: dark;
+      }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    [hidden] { display: none !important; }
+    header { display: flex; align-items: center; gap: 10px; padding: 14px 24px; background: var(--surface); border-bottom: 1px solid var(--line); }
+    header h1 { font-size: 18px; margin: 0; }
+    .mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; background: var(--accent-soft); color: var(--accent); }
+    main { max-width: 900px; margin: 0 auto; padding: 22px 16px 60px; display: grid; gap: 18px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 18px 20px; }
+    h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 12px; }
+    svg { width: 17px; height: 17px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    button:disabled { opacity: .4; cursor: default; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 14px; border: 1px solid transparent; border-radius: 9px; font-weight: 600; white-space: nowrap; background: transparent; }
+    .primary { background: var(--accent); color: #fff; }
+    .primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .secondary { background: var(--surface); border-color: var(--line); }
+    .secondary:hover:not(:disabled), .ghost:hover:not(:disabled) { background: var(--soft-hover); }
+    .danger { color: var(--danger); }
+    .danger:hover:not(:disabled) { background: var(--danger-soft); }
+    input[type=text], input[type=number] { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 9px; height: 40px; padding: 0 12px; }
+    input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .grab-row { display: flex; gap: 8px; }
+    .grab-row input { flex: 1; min-width: 0; font-size: 15px; }
+    .grab-row .btn { height: 40px; padding: 0 20px; }
+    .options { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 14px; align-items: center; }
+    label { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+    label input[type=checkbox] { width: 17px; height: 17px; accent-color: var(--accent); margin: 0; }
+    label input[type=number] { width: 70px; height: 32px; }
+    .hint { color: var(--muted); font-size: 12.5px; }
+    details { margin-top: 12px; }
+    summary { cursor: pointer; color: var(--muted); font-weight: 600; font-size: 13px; }
+    details .options { margin-top: 10px; }
+    .warn { color: var(--warn-text); }
+    #jobs { display: grid; gap: 14px; }
+    .job + .job { border-top: 1px solid var(--line); padding-top: 14px; }
+    .job details { margin-top: 8px; }
+    .job-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .job-url { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; }
+    .pill { padding: 2px 10px; border-radius: 999px; font-weight: 700; font-size: 12px; background: var(--soft); color: var(--muted); }
+    .pill.grabbing { background: var(--accent-soft); color: var(--accent); }
+    .pill.done { background: var(--accent-soft); color: var(--accent); }
+    .pill.failed { background: var(--danger-soft); color: var(--danger); }
+    .pill.waiting, .pill.cancelled { background: var(--soft); color: var(--muted); }
+    .banner { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--warn-bg); color: var(--warn-text); font-weight: 600; }
+    .banner span { flex: 1; min-width: 200px; }
+    pre { margin: 12px 0 0; padding: 12px 14px; max-height: 280px; overflow: auto; border-radius: 10px; background: var(--log-bg); color: var(--log-text); font: 12.5px/1.5 ui-monospace, Consolas, monospace; white-space: pre-wrap; word-break: break-all; }
+    .spin { width: 14px; height: 14px; border: 2px solid currentColor; border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; display: inline-block; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #sites { display: grid; gap: 10px; }
+    .site { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+    .site.fresh { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+    .site .icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; background: var(--soft); color: var(--muted); flex: none; }
+    .site .info { flex: 1; min-width: 0; }
+    .site .name { font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .site .meta { color: var(--muted); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .site .meta a { color: var(--accent); }
+    .site .actions { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+    .empty { color: var(--muted); text-align: center; padding: 24px 0; }
+    .sites-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; height: 32px; padding: 0 8px; }
+    .games { position: relative; }
+    .games summary { list-style: none; }
+    .games summary::-webkit-details-marker { display: none; }
+    .games .menu { position: absolute; right: 0; top: 40px; z-index: 5; display: grid; min-width: 260px; max-width: 420px; padding: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 8px 28px rgba(16, 24, 40, .18); }
+    .games .menu .btn { justify-content: flex-start; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+    @media (max-width: 640px) {
+      .site { flex-wrap: wrap; }
+      .site .actions { width: 100%; justify-content: flex-start; }
+      .grab-row { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <span class="mark"><svg viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg></span>
+    <h1>Site Grabber</h1>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Grab a site or game</h2>
+      <form id="grab-form" class="grab-row">
+        <input id="url" type="text" placeholder="https://example.com" autocomplete="off" spellcheck="false" aria-label="Address of the site">
+        <button id="grab" class="btn primary" type="submit"><svg viewBox="0 0 24 24"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Grab</button>
+      </form>
+      <div class="options">
+        <label><input id="interactive" type="checkbox"> Let me use it while it saves <span class="hint">(best for games: play, open menus, then press Finish)</span></label>
+      </div>
+      <div class="options">
+        <label>Follow links: <input id="pages" type="number" min="1" max="500" value="1"> pages</label>
+        <label>Wait after loading: <input id="wait" type="number" min="0" max="120" value="8"> s</label>
+      </div>
+      <details>
+        <summary>More options</summary>
+        <div class="options">
+          <label><input id="spa" type="checkbox"> Changes pages with JavaScript (single-page app)</label>
+          <label><input id="keepAds" type="checkbox"> Keep ads and analytics</label>
+          <label class="warn"><input id="insecure" type="checkbox"> Allow a broken security certificate (only for sites you trust)</label>
+        </div>
+      </details>
+    </section>
+
+    <section id="jobs-card" class="card" hidden>
+      <div class="sites-head">
+        <h2>Grabs</h2>
+        <button id="clear" class="btn ghost" hidden>Clear finished</button>
+      </div>
+      <div id="jobs"></div>
+    </section>
+
+    <section class="card">
+      <div class="sites-head">
+        <h2>Saved sites</h2>
+        <label class="hint">Play copies in
+          <select id="browser" aria-label="Browser that plays the copies"></select>
+        </label>
+      </div>
+      <div id="sites"></div>
+    </section>
+  </main>
+
+  <script>
+    const KEY = "__KEY__";
+    const $ = (id) => document.getElementById(id);
+    const ICONS = {
+      play: '<path d="M6 3l14 9-14 9z"/>',
+      stop: '<rect x="5" y="5" width="14" height="14" rx="2"/>',
+      folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+      trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+      globe: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>'
+    };
+    const icon = (name) => `<svg viewBox="0 0 24 24">${ICONS[name]}</svg>`;
+    const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+    async function api(path, body) {
+      const res = await fetch(path, { method: body ? "POST" : "GET", headers: { "X-Key": KEY, "Content-Type": "application/json" }, body: body && JSON.stringify(body) });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Something went wrong");
+      return data;
+    }
+
+    // --- grabbing: each grab has a panel with its state, its log, and Finish / Cancel ---
+    let freshest = null;
+    const jobs = new Map(); // id -> { panel elements }
+    $("grab-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        await api("/api/grab", {
+          url: $("url").value, interactive: $("interactive").checked, pages: Number($("pages").value), wait: Number($("wait").value),
+          spa: $("spa").checked, keepAds: $("keepAds").checked, insecure: $("insecure").checked
+        });
+        $("url").value = ""; // ready for the next one
+        $("url").focus();
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+    $("clear").addEventListener("click", () => api("/api/clear", {}));
+
+    const STATES = { waiting: "Waiting", done: "Done", failed: "Failed", cancelled: "Cancelled" };
+    function showJob(job) {
+      let p = jobs.get(job.id);
+      if (!p) {
+        const el = document.createElement("div");
+        el.className = "job";
+        el.innerHTML = `
+          <div class="job-head"><span class="pill"></span><span class="job-url"></span><button class="btn ghost danger" data-do="cancel">Cancel</button></div>
+          <div class="banner" hidden><span>A Chrome window is open for this one. Use the site in it: play, click around, open menus. Everything that loads is saved.</span><button class="btn primary" data-do="finish">Finish</button></div>
+          <details open><summary>Log</summary><pre></pre></details>`;
+        el.querySelector("[data-do=cancel]").addEventListener("click", () => confirm("Stop this grab? What it saved so far is kept, but the copy won't be checked.") && api("/api/cancel", { id: job.id }));
+        el.querySelector("[data-do=finish]").addEventListener("click", () => api("/api/finish", { id: job.id }));
+        $("jobs").prepend(el);
+        p = { el, pill: el.querySelector(".pill"), url: el.querySelector(".job-url"), banner: el.querySelector(".banner"), cancel: el.querySelector("[data-do=cancel]"), log: el.querySelector("pre"), details: el.querySelector("details"), state: null };
+        jobs.set(job.id, p);
+        for (const line of job.log) addLog(p, line);
+      }
+      const wasRunning = p.state === "grabbing";
+      p.state = job.state;
+      p.url.textContent = job.url;
+      p.pill.className = "pill " + job.state;
+      p.pill.innerHTML = job.state === "grabbing" ? '<span class="spin"></span>' : STATES[job.state];
+      p.cancel.hidden = !(job.state === "grabbing" || job.state === "waiting");
+      p.banner.hidden = !(job.interactive && job.state === "grabbing") || p.chromeClosed;
+      if (wasRunning && job.state !== "grabbing") {
+        p.details.open = job.state === "failed"; // finished ones fold their log away
+        loadSites();
+      }
+      refreshJobsCard();
+    }
+
+    function refreshJobsCard() {
+      const states = [...jobs.values()].map((p) => p.state);
+      $("jobs-card").hidden = states.length == 0;
+      $("clear").hidden = !states.some((s) => !["waiting", "grabbing"].includes(s));
+    }
+
+    function addLog(p, line) {
+      const atBottom = p.log.scrollHeight - p.log.scrollTop - p.log.clientHeight < 30;
+      p.log.textContent += line + "\n";
+      if (atBottom) p.log.scrollTop = p.log.scrollHeight;
+      // the Chrome window has closed: no more Finish button
+      if (/^Saved \d+ files/.test(line)) {
+        p.chromeClosed = true;
+        p.banner.hidden = true;
+      }
+      const m = line.match(/[\\/]sites[\\/]([^\\/"]+)"?\s*$/);
+      if (m) freshest = m[1].trim();
+    }
+
+    const events = new EventSource("/api/events?key=" + KEY);
+    events.onmessage = (e) => {
+      const ev = JSON.parse(e.data);
+      if (ev.type === "jobs") {
+        // the whole list (on connecting, and after Clear finished)
+        const ids = new Set(ev.jobs.map((j) => j.id));
+        for (const [id, p] of jobs) if (!ids.has(id)) { p.el.remove(); jobs.delete(id); }
+        for (const job of ev.jobs) showJob(job);
+        refreshJobsCard();
+      } else if (ev.type === "job") {
+        showJob(ev.job);
+      } else if (ev.type === "log") {
+        const p = jobs.get(ev.id);
+        if (p) addLog(p, ev.line);
+      }
+    };
+
+    // --- saved sites ---
+    async function loadSites() {
+      const sites = await api("/api/sites");
+      const box = $("sites");
+      if (sites.length == 0) {
+        box.innerHTML = '<p class="empty">Nothing saved yet. Type an address above and press Grab.</p>';
+        return;
+      }
+      box.innerHTML = sites.map((s) => `
+        <div class="site${s.name === freshest ? " fresh" : ""}" data-name="${esc(s.name)}">
+          <span class="icon">${icon("globe")}</span>
+          <div class="info">
+            <div class="name">${esc(s.title)}</div>
+            <div class="meta">${esc(new URL(s.source).host)} · ${new Date(s.saved).toLocaleDateString(undefined, { dateStyle: "medium" })} · ${s.files} files · ${(s.bytes / 1048576).toFixed(1)} MB${s.running ? ` · running at <a href="${esc(s.running)}" target="_blank">${esc(s.running.replace(/^http:\/\//, ""))}</a>` : ""}</div>
+          </div>
+          <div class="actions">
+            <button class="btn primary" data-act="play">${icon("play")}${s.running ? "Open" : "Play"}</button>
+            ${s.games.length ? `<details class="games"><summary class="btn secondary" title="Play the game without the website around it">Just the game</summary><div class="menu">${s.games.map((g) => `<button class="btn ghost" data-act="play" data-page="${esc(g.page)}" title="${esc(g.page)}">${icon("play")}${esc(g.label)}</button>`).join("")}</div></details>` : ""}
+            ${s.running ? `<button class="btn secondary" data-act="stop" title="Stop serving it">${icon("stop")}</button>` : ""}
+            <button class="btn ghost" data-act="folder" title="Open its folder">${icon("folder")}</button>
+            <button class="btn ghost danger" data-act="delete" title="Delete this copy">${icon("trash")}</button>
+          </div>
+        </div>`).join("");
+    }
+
+    $("sites").addEventListener("click", async (e) => {
+      const b = e.target.closest("button[data-act]");
+      if (!b) return;
+      const site = b.closest(".site");
+      const name = site.dataset.name;
+      const act = b.dataset.act;
+      if (act === "delete" && !confirm(`Delete the saved copy of "${site.querySelector(".name").textContent}"?`)) return;
+      try {
+        await api("/api/" + act, { name, page: b.dataset.page });
+      } catch (err) {
+        alert(err.message);
+      }
+      loadSites();
+    });
+
+    // which browser plays the copies
+    const BROWSER_NAMES = { chrome: "Chrome", edge: "Edge", default: "my default browser" };
+    async function loadBrowser() {
+      const s = await api("/api/settings");
+      $("browser").innerHTML = [...s.installed, "default"].map((b) => `<option value="${b}"${b === s.browser ? " selected" : ""}>${BROWSER_NAMES[b]}</option>`).join("");
+    }
+    $("browser").addEventListener("change", (e) => api("/api/settings", { browser: e.target.value }).catch((err) => alert(err.message)));
+
+    loadBrowser();
+    loadSites();
+  </script>
+</body>
+</html>

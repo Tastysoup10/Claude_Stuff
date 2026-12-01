@@ -1,0 +1,17 @@
+{
+  "name": "site-grabber",
+  "version": "1.0.0",
+  "description": "Saves a modern website or browser game by opening it in Chrome and keeping every file it loads, so it runs from your own computer.",
+  "type": "module",
+  "private": true,
+  "bin": {
+    "site-grabber": "grab.mjs"
+  },
+  "scripts": {
+    "grab": "node grab.mjs",
+    "serve": "node serve.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}
